@@ -1,0 +1,11 @@
+FROM debian:bullseye-slim
+
+RUN dpkg --add-architecture i386 && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+        gcc-multilib \
+        g++-multilib \
+        make \
+        && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src

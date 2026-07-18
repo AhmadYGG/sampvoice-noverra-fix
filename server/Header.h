@@ -32,6 +32,25 @@ namespace SV
     constexpr const char* kSignaturePattern  = "\xef\xbe\xad\xde";
     constexpr const char* kSignatureMask     = "xxxx";
 
+    // Noverra fix: bind voice UDP socket to a fixed port instead of a random
+    // OS-assigned ephemeral port. Docker/Pterodactyl only forwards explicitly
+    // allocated ports, so a random port is unreachable from outside the
+    // container and voice audio never arrives.
+    //
+    // The port is read at plugin Load() time from server.cfg (key
+    // "sv_voice_port", space-separated like every other server.cfg entry,
+    // e.g. `sv_voice_port 7778`). Falls back to 0 (original random-port
+    // behavior) if the key is missing or server.cfg can't be read.
+    constexpr const char* kConfigFileName    = "server.cfg";
+    constexpr const char* kVoicePortConfigKey = "sv_voice_port";
+
+    extern uint16_t configuredVoicePort;
+
+    // Reads kVoicePortConfigKey from server.cfg into configuredVoicePort.
+    // Safe to call even if the file is missing (leaves configuredVoicePort
+    // at its default of 0).
+    void LoadVoicePortFromConfig() noexcept;
+
     // Types
     // --------------------------------------------
 

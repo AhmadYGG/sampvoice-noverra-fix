@@ -155,7 +155,7 @@ bool Network::Bind() noexcept
 
         bindAddr.sin_family = AF_INET;
         bindAddr.sin_addr.s_addr = INADDR_ANY;
-        bindAddr.sin_port = NULL;
+        bindAddr.sin_port = SV::configuredVoicePort != 0 ? htons(SV::configuredVoicePort) : NULL;
 
         if (bind(Network::socketHandle, (sockaddr*)(&bindAddr), sizeof(bindAddr)) == SOCKET_ERROR)
         {

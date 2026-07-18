@@ -38,6 +38,8 @@
 #include <vector>
 #include <map>
 #include <set>
+#include <fstream>
+#include <sstream>
 
 #include <util/timer.h>
 #include <util/logger.h>
@@ -52,6 +54,29 @@ namespace SV
     std::map<uint32_t, Stream*> streamTable;
     std::set<DynamicStream*> dlstreamList;
     std::vector<WorkerPtr> workers;
+
+    uint16_t configuredVoicePort { 0 };
+
+    void LoadVoicePortFromConfig() noexcept
+    {
+        std::ifstream config(SV::kConfigFileName);
+        if (!config.is_open()) return;
+
+        std::string line;
+        while (std::getline(config, line))
+        {
+            std::istringstream lineStream(line);
+            std::string key;
+            if (!(lineStream >> key)) continue;
+            if (key != SV::kVoicePortConfigKey) continue;
+
+            uint32_t value { 0 };
+            if (lineStream >> value && value <= 0xffff)
+                SV::configuredVoicePort = static_cast<uint16_t>(value);
+
+            break;
+        }
+    }
 
     class PawnHandler : public PawnInterface {
     public:
@@ -752,6 +777,10 @@ PLUGIN_EXPORT bool PLUGIN_CALL Load(void** const ppData) noexcept
         logprintf("[sv:err:main:Load] : failed to init logger");
         return false;
     }
+
+    SV::LoadVoicePortFromConfig();
+    if (SV::configuredVoicePort != 0)
+        Logger::Log("[sv:dbg:main:Load] : using voice port %hu from %s ('%s')", SV::configuredVoicePort, SV::kConfigFileName, SV::kVoicePortConfigKey);
 
     if (!Network::Init(logprintf))
     {
